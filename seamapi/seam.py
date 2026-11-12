@@ -4,7 +4,7 @@ from seamapi.utils.get_sentry_dsn import get_sentry_dsn
 from .routes import Routes
 import requests
 import sentry_sdk
-import pkg_resources
+from importlib import metadata
 from typing import Optional, cast
 from .types import AbstractSeam, SeamApiException
 
@@ -83,7 +83,7 @@ class Seam(AbstractSeam):
             ))
             self.sentry_client.scope.set_context("sdk_info", {
                 "repository": "https://github.com/seamapi/python",
-                "version": pkg_resources.get_distribution("seamapi").version,
+                "version": metadata.version("seamapi"),
                 "endpoint": self.api_url,
             })
 
@@ -105,7 +105,7 @@ class Seam(AbstractSeam):
         headers = {
             "Authorization": "Bearer " + self.api_key,
             "Content-Type": "application/json",
-            "User-Agent": "Python SDK v" + pkg_resources.get_distribution("seamapi").version + " (https://github.com/seamapi/python)",
+            "User-Agent": "Python SDK v" + metadata.version("seamapi") + " (https://github.com/seamapi/python)",
         }
         if self.workspace_id is not None:
             headers["seam-workspace"] = self.workspace_id
